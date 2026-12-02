@@ -1,0 +1,154 @@
+{
+  "name": "custom-launcher",
+  "displayName": "Custom Launcher",
+  "description": "A beautiful project launcher for VS Code: spaces, groups, big icons, Spotlight, per-project window colors and tinted backgrounds.",
+  "version": "0.2.1",
+  "publisher": "personage-hub",
+  "author": {
+    "name": "Alexander Niyazov",
+    "url": "https://github.com/personage-hub"
+  },
+  "license": "MIT",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#1b2026",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/personage-hub/vscode-custom-launcher.git"
+  },
+  "homepage": "https://github.com/personage-hub/vscode-custom-launcher#readme",
+  "bugs": {
+    "url": "https://github.com/personage-hub/vscode-custom-launcher/issues"
+  },
+  "keywords": [
+    "project manager",
+    "launcher",
+    "workspace",
+    "projects",
+    "peacock",
+    "colors",
+    "microservices",
+    "spotlight",
+    "dashboard"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "customLauncher",
+          "title": "Launcher",
+          "icon": "media/launcher.svg"
+        }
+      ]
+    },
+    "views": {
+      "customLauncher": [
+        {
+          "type": "webview",
+          "id": "customLauncher.sidebar",
+          "name": "Projects"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "customLauncher.openDashboard",
+        "title": "Open Dashboard",
+        "category": "Launcher",
+        "icon": "$(layout)"
+      },
+      {
+        "command": "customLauncher.spotlight",
+        "title": "Spotlight",
+        "category": "Launcher",
+        "icon": "$(telescope)"
+      },
+      {
+        "command": "customLauncher.hotkey",
+        "title": "Open Launcher (Spotlight or Quick Pick, per settings)",
+        "category": "Launcher"
+      },
+      {
+        "command": "customLauncher.quickOpen",
+        "title": "Open Project in New Window",
+        "category": "Launcher"
+      },
+      {
+        "command": "customLauncher.rescan",
+        "title": "Rescan Root Folders",
+        "category": "Launcher",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "customLauncher.applyAll",
+        "title": "Reapply Colors to All Projects",
+        "category": "Launcher"
+      },
+      {
+        "command": "customLauncher.editConfig",
+        "title": "Open Config File",
+        "category": "Launcher"
+      },
+      {
+        "command": "customLauncher.importLegacy",
+        "title": "Import from Project Manager and Peacock",
+        "category": "Launcher"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "customLauncher.spotlight",
+          "when": "view == customLauncher.sidebar",
+          "group": "navigation"
+        },
+        {
+          "command": "customLauncher.openDashboard",
+          "when": "view == customLauncher.sidebar",
+          "group": "navigation"
+        },
+        {
+          "command": "customLauncher.rescan",
+          "when": "view == customLauncher.sidebar",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "customLauncher.hotkey",
+        "key": "ctrl+alt+o",
+        "mac": "cmd+alt+o"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p src/webview",
+    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=.test-out --out-extension:.js=.mjs --external:vscode --main-fields=module,main --log-level=warning && node --test .test-out/",
+    "package": "npm run typecheck && npm run build -- --production && vsce package --no-dependencies -o dist/custom-launcher.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "1.95",
+    "@vscode/codicons": "^0.0.36",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.28.2",
+    "jsonc-parser": "^3.3.1",
+    "typescript": "^5.9.3"
+  }
+}

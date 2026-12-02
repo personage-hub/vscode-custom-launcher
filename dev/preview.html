@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<link href="../dist/codicon.css" rel="stylesheet">
+<link href="../dist/webview.css" rel="stylesheet">
+<style>
+  :root {
+    --vscode-foreground: #cccccc; --vscode-descriptionForeground: #9d9d9d; --vscode-editor-background: #1f1f1f;
+    --vscode-focusBorder: #0078d4; --vscode-errorForeground: #f85149; --vscode-font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    --vscode-editor-font-family: Menlo, monospace; --vscode-button-background: #0078d4; --vscode-button-foreground: #ffffff;
+    --vscode-button-hoverBackground: #026ec1; --vscode-input-background: #313131; --vscode-input-foreground: #cccccc;
+    --vscode-editorWidget-background: #202020; --vscode-sideBar-background: #181818; --vscode-list-hoverBackground: #2a2d2e;
+  }
+  body.mode-sidebar { width: 300px; background: #181818; min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="demo-state.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  window.LAUNCHER_MODE = params.get('mode') || 'dashboard';
+  window.LAUNCHER_LANG = params.get('lang') || 'en';
+  document.body.className = 'mode-' + window.LAUNCHER_MODE;
+  window.acquireVsCodeApi = () => ({
+    getState() { return params.get('space_id') ? { space: params.get('space_id') } : params.get('all') ? { space: '__all__' } : {}; },
+    setState() {},
+    postMessage(m) {
+      console.log('[launcher]', JSON.stringify(m));
+      (window.__sent ||= []).push(m);
+      document.documentElement.dataset.sent = JSON.stringify(window.__sent.filter(x => x.type === 'moveProject'));
+      if (m.type === 'ready') {
+        window.postMessage({ type: 'state', state: window.__STATE__ }, '*');
+        if (params.get('simulate')) setTimeout(() => {
+          // Drag "roles" onto "analytics" (insert before), then "iac" onto the Services section, then "mcp" onto the Payments pill.
+          const tile = (name) => [...document.querySelectorAll('.sp-droppable .sp-tile')].find(t => t.querySelector('.sp-name').textContent === name);
+          const drag = (src, dst) => {
+            const dt = new DataTransfer();
+            src.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
+            dst.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+            dst.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+            src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
+          };
+          drag(tile('roles'), tile('analytics'));
+          drag(tile('iac'), document.querySelector('.sp-droppable .sp-grid'));
+          drag(tile('mcp'), [...document.querySelectorAll('.space-pill')].find(p => p.textContent.includes('Payments')));
+        }, 200);
+        if (params.get('space')) setTimeout(() => document.querySelector('.space-edit').click(), 100);
+        if (params.get('settings')) setTimeout(() => document.querySelector('[title="Settings"],[title="Настройки"]').click(), 100);
+        if (params.get('group')) setTimeout(() => document.querySelector('[title="Edit group"],[title="Изменить группу"]').click(), 100);
+        if (params.get('edit')) setTimeout(() => window.postMessage({ type: 'edit', path: window.__STATE__.config.projects.find(p => p.name === params.get('edit')).path }, '*'), 50);
+        if (params.get('hover')) setTimeout(() => { const t=[...document.querySelectorAll('.sp-tile')]; const i=t.findIndex(x=>x.querySelector('.sp-name').textContent===params.get('hover')); if(i>=0){t[i].dispatchEvent(new MouseEvent('mouseenter'));} }, 150);
+        if (params.get('q')) setTimeout(() => { const i=document.getElementById('search'); i.value=params.get('q'); i.dispatchEvent(new Event('input')); }, 150);
+      }
+    },
+  });
+</script>
+<script src="../dist/webview.js"></script>
+</body>
+</html>
