@@ -139,7 +139,7 @@
     "build": "node build.mjs",
     "watch": "node build.mjs --watch",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p src/webview",
-    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=.test-out --out-extension:.js=.mjs --external:vscode --main-fields=module,main --log-level=warning && node --test .test-out/",
+    "test": "esbuild test/*.test.ts --bundle --platform=node --format=esm --outdir=.test-out --out-extension:.js=.mjs --external:vscode --main-fields=module,main --log-level=warning && node --test \".test-out/*.test.mjs\"",
     "package": "npm run typecheck && npm run build -- --production && vsce package --no-dependencies -o dist/custom-launcher.vsix"
   },
   "devDependencies": {
